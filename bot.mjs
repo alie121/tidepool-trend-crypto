@@ -102,7 +102,10 @@ function roundQty(symbol, qty) {
 function roundPrice(symbol, price) {
   const m = instrumentMeta?.get(symbol) || { priceIncrement: 0.0001 };
   const decimals = Math.max(0, Math.min(8, Math.round(-Math.log10(m.priceIncrement))));
-  return Number(price.toFixed(decimals));
+  // Venue also enforces Hyperliquid's 5-significant-figure price rule,
+  // which is coarser than the listed increment for prices above ~10.
+  const sigFig = Number(price.toPrecision(5));
+  return Number(sigFig.toFixed(decimals));
 }
 
 async function sendOrder(order) {
@@ -147,15 +150,21 @@ async function placeStop(symbol, position) {
   const long = position.qty > 0;
   const trigger = position.avgCost * (long ? 1 - CONFIG.stopPct : 1 + CONFIG.stopPct);
   const limit = trigger * (long ? 1 - CONFIG.stopLimitBuffer : 1 + CONFIG.stopLimitBuffer);
-  await sendOrder({
+  try {
+    await sendOrder({
     symbol,
     side: long ? "sell" : "buy",
     type: "stop_limit",
     qty: String(Math.abs(position.qty)),
     stop_price: String(roundPrice(symbol, trigger)),
     limit_price: String(roundPrice(symbol, limit)),
-    position_effect: "close",
-  });
+      position_effect: "close",
+    });
+  } catch (err) {
+    // Never abort the cycle for one refused stop; the minute-level
+    // reconciliation retries until a resting stop is in place.
+    log("stop placement failed for", symbol, String(err).slice(0, 200));
+  }
 }
 
 async function closePosition(symbol, position) {
