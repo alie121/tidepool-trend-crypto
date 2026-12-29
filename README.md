@@ -17,7 +17,7 @@ design is built around drawdown control first and return second.
 Once an hour the bot scores every coin: the gap between 2-hour and 8-hour
 EMAs of 15-minute closes, divided by recent average true range so coins are
 compared in volatility units. A coin is held only when its score clears
-0.35 in the same direction as its 24-hour trend EMA; it is kept while the
+0.45 in the same direction as its 24-hour trend EMA; it is kept while the
 score holds its sign above 0.12 (hysteresis, to avoid churn), and open
 positions are never resized — only opened, closed, or flipped.
 

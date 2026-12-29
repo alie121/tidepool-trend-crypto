@@ -31,7 +31,7 @@ export const CONFIG = {
   emaSlow: 32, // 8 hours
   emaTrend: 96, // 24 hours, direction filter
   atrBars: 14,
-  entryScore: 0.35, // |score| needed to open
+  entryScore: 0.45, // |score| needed to open
   exitScore: 0.12, // hold while |score| stays above this, same sign
   maxPositions: 6,
   grossCap: 0.4, // total |notional| <= 40% of equity
